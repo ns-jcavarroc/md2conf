@@ -12,14 +12,13 @@ import logging
 from dataclasses import dataclass
 from pathlib import Path
 
-import lxml.etree as ET
 
 from .api import ConfluenceContentProperty, ConfluenceLabel, ConfluenceSession, ConfluenceStatus
 from .attachment import attachment_name
 from .comments import extract_comment_markers, restore_comment_markers
 from .compatibility import override, path_relative_to
 from .converter import ConfluenceDocument, ElementType, get_volatile_attributes, get_volatile_elements
-from .csf import AC_ATTR, elements_from_string
+from .csf import AC_ATTR, elements_from_string, elements_to_string
 from .environment import PageError
 from .metadata import ConfluencePageMetadata
 from .merge import MD2CONF_LAST_GENERATED_KEY, merge_content
@@ -240,7 +239,7 @@ class SynchronizingProcessor(Processor):
             # Create a copy without comments
             new_tree_copy = copy.deepcopy(new_tree)
             unwrap_substitute(AC_ATTR("inline-comment-marker"), new_tree_copy)
-            new_content_str = ET.tostring(new_tree_copy, encoding="unicode", method="xml")
+            new_content_str = elements_to_string(new_tree_copy)
 
             # Update or create the property
             if MD2CONF_LAST_GENERATED_KEY in properties_dict:

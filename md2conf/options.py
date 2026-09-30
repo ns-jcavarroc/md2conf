@@ -149,11 +149,13 @@ class ConverterOptions:
     )
     mermaid_icon_packs: list[str] = field(
         default_factory=lambda: [
+            # every pack must exist on npm: mermaid-cli >= 12 resolves and
+            # reads each entry eagerly on every invocation, and there is no
+            # Iconify "aws" collection
             "@iconify-json/logos",
             "@iconify-json/simple-icons",
             "@iconify-json/devicon",
             "@iconify-json/carbon",
-            "@iconify-json/aws",
         ],
         metadata=value_option("Iconify icon packs for Mermaid architecture diagrams (e.g. @iconify-json/logos)."),
     )

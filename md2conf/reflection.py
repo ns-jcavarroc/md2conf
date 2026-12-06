@@ -6,6 +6,7 @@ Copyright 2022-2026, Levente Hunyadi
 :see: https://github.com/hunyadi/md2conf
 """
 
+import json
 from collections.abc import Sequence
 from dataclasses import fields, is_dataclass
 from types import NoneType, UnionType
@@ -65,7 +66,7 @@ def format_initializer(tp: Any) -> str:
         (elem_type,) = get_args(tp)
         return f"[{format_initializer(elem_type)}]"
     elif origin is Literal:
-        return " or ".join(repr(arg) for arg in get_args(tp))
+        return " or ".join(json.dumps(arg) if isinstance(arg, str) else repr(arg) for arg in get_args(tp))
     elif origin is UnionType or origin is Union:
         return " or ".join(format_initializer(arg) for arg in get_args(tp))
     elif isinstance(tp, type):

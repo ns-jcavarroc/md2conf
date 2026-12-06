@@ -7,7 +7,6 @@ Copyright 2022-2026, Levente Hunyadi
 """
 
 import logging
-from difflib import SequenceMatcher
 
 import lxml.etree as ET
 
@@ -33,7 +32,7 @@ def _elements_equal(elem1: ElementType, elem2: ElementType) -> bool:
         return False
     if len(elem1) != len(elem2):
         return False
-    return all(_elements_equal(c1, c2) for c1, c2 in zip(elem1, elem2))
+    return all(_elements_equal(c1, c2) for c1, c2 in zip(elem1, elem2, strict=False))
 
 
 def merge_content(
@@ -69,8 +68,8 @@ def merge_content(
 
     # Check if current page equals previous generated content
     # If so, no manual edits were made, safe to replace entirely
-    from .xml import is_xml_equal
     from .converter import get_volatile_attributes, get_volatile_elements
+    from .xml import is_xml_equal
 
     if is_xml_equal(
         previous_generated,
@@ -90,6 +89,7 @@ def merge_content(
 
     # Create the merged result by copying the root of new_generated
     import copy
+
     merged = copy.deepcopy(new_generated)
     merged.clear()  # Remove all children, we'll add them selectively
 
@@ -112,17 +112,17 @@ def merge_content(
                 if _elements_equal(prev_elem, curr_elem):
                     # No manual edit, use new version
                     merged.append(copy.deepcopy(new_elem))
-                    LOGGER.debug(f"Using new version for element at index {i}: {new_elem.tag}")
+                    LOGGER.debug(f"Using new version for element at index {i}: {new_elem.tag!r}")
                 else:
                     # Manual edit detected, preserve current
                     merged.append(copy.deepcopy(curr_elem))
-                    LOGGER.debug(f"Preserving manually edited element at index {i}: {curr_elem.tag}")
+                    LOGGER.debug(f"Preserving manually edited element at index {i}: {curr_elem.tag!r}")
                 continue
 
         # Case 2: Element only in new (new content added)
         if new_elem is not None and (prev_elem is None or prev_elem.tag != new_elem.tag):
             merged.append(copy.deepcopy(new_elem))
-            LOGGER.debug(f"Adding new element at index {i}: {new_elem.tag}")
+            LOGGER.debug(f"Adding new element at index {i}: {new_elem.tag!r}")
             # Only mark as processed if they're actually the same element
             if curr_elem is not None and curr_elem.tag == new_elem.tag and prev_elem is not None:
                 # prev exists but doesn't match, so current could be processed
@@ -138,10 +138,10 @@ def merge_content(
                 if not _elements_equal(prev_elem, curr_elem):
                     # Manually edited, preserve it
                     merged.append(copy.deepcopy(curr_elem))
-                    LOGGER.debug(f"Preserving manually edited element at index {i}: {curr_elem.tag}")
+                    LOGGER.debug(f"Preserving manually edited element at index {i}: {curr_elem.tag!r}")
                 else:
                     # Not edited and removed from new, respect the removal
-                    LOGGER.debug(f"Respecting removal of element at index {i}: {prev_elem.tag}")
+                    LOGGER.debug(f"Respecting removal of element at index {i}: {prev_elem.tag!r}")
 
     # Add any remaining current elements that weren't processed (manual additions at the end)
     for i, curr_elem in enumerate(curr_children):
@@ -151,6 +151,6 @@ def merge_content(
             if prev_elem_at_i is None or prev_elem_at_i.tag != curr_elem.tag:
                 # This is a manual addition
                 merged.append(copy.deepcopy(curr_elem))
-                LOGGER.debug(f"Preserving manually added element at index {i}: {curr_elem.tag}")
+                LOGGER.debug(f"Preserving manually added element at index {i}: {curr_elem.tag!r}")
 
     return merged

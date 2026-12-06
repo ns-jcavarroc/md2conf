@@ -708,6 +708,8 @@ options:
   --no-render-latex     Inline LaTeX formulas in Confluence page. (Marketplace app required to display.)
   --diagram-output-format {png,svg}
                         Format for rendering Mermaid and draw.io diagrams. (default: png)
+  --mermaid-icon-packs [MERMAID_ICON_PACKS ...]
+                        Iconify icon packs for Mermaid architecture diagrams (e.g. @iconify-json/logos).
   --webui-links         Enable Confluence Web UI links. (Typically required for on-prem versions of Confluence.)
   --no-webui-links      Use hierarchical links including space and page ID. (default)
   --use-panel           Transform admonitions and alerts into a Confluence custom panel.
@@ -722,7 +724,6 @@ options:
                         Set table display mode. (default: responsive)
   --layout-alignment {center,left,right,None}
                         Default alignment for block-level content.
-  --ignore-invalid-url  Emit a warning but otherwise ignore relative URLs that point to ill-specified locations.
   --title-prefix TEXT   String to prepend to Confluence page title for each published page.
   --line-numbers        Inject line numbers in Markdown source to help localize conversion errors.
   --local               Write XHTML-based Confluence Storage Format files locally without invoking Confluence API.
@@ -764,19 +765,20 @@ options = DocumentOptions(
         render_mermaid=bool(),
         render_plantuml=bool(),
         render_latex=bool(),
-        diagram_output_format='png' or 'svg',
+        diagram_output_format="png" or "svg",
+        mermaid_icon_packs=[str()],
         webui_links=bool(),
         use_panel=bool(),
         layout=LayoutOptions(
             image=ImageLayoutOptions(
-                alignment='center' or 'left' or 'right' or None,
+                alignment="center" or "left" or "right" or None,
                 max_width=int() or None,
             ),
             table=TableLayoutOptions(
                 width=int() or None,
-                display_mode='responsive' or 'fixed',
+                display_mode="responsive" or "fixed",
             ),
-            alignment='center' or 'left' or 'right' or None,
+            alignment="center" or "left" or "right" or None,
         ),
     ),
     line_numbers=bool(),

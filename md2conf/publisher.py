@@ -7,11 +7,10 @@ Copyright 2022-2026, Levente Hunyadi
 """
 
 import copy
-import hashlib
 import logging
 from dataclasses import dataclass
 from pathlib import Path
-
+from typing import Any
 
 from .api import ConfluenceContentProperty, ConfluenceLabel, ConfluenceSession, ConfluenceStatus
 from .attachment import attachment_name
@@ -20,11 +19,11 @@ from .compatibility import override, path_relative_to
 from .converter import ConfluenceDocument, ElementType, get_volatile_attributes, get_volatile_elements
 from .csf import AC_ATTR, elements_from_string, elements_to_string
 from .environment import PageError
-from .metadata import ConfluencePageMetadata
 from .merge import MD2CONF_LAST_GENERATED_KEY, merge_content
+from .metadata import ConfluencePageMetadata
 from .options import ConfluencePageID, DocumentOptions
 from .processor import Converter, DocumentNode, Processor, ProcessorFactory
-from .serializer import json_to_object, object_to_json
+from .serializer import json_to_object
 from .xml import is_xml_equal, unwrap_substitute
 
 LOGGER = logging.getLogger(__name__)
@@ -200,9 +199,7 @@ class SynchronizingProcessor(Processor):
         for child_node in node.children():
             self._synchronize_subtree(child_node, ConfluencePageID(page.id), catalog)
 
-    def _retrieve_previous_generated_content(
-        self, page_id: str, properties_dict: dict[str, any]
-    ) -> ElementType | None:
+    def _retrieve_previous_generated_content(self, page_id: str, properties_dict: dict[str, Any]) -> ElementType | None:
         """
         Retrieves and parses the previous generated content from page properties.
 
@@ -225,9 +222,7 @@ class SynchronizingProcessor(Processor):
             LOGGER.debug("Could not parse previous generated content: %s", e)
             return None
 
-    def _store_generated_content(
-        self, page_id: str, new_tree: ElementType, properties_dict: dict[str, any]
-    ) -> None:
+    def _store_generated_content(self, page_id: str, new_tree: ElementType, properties_dict: dict[str, Any]) -> None:
         """
         Stores the new generated content (without comments) in page properties for future merges.
 
@@ -309,7 +304,7 @@ class SynchronizingProcessor(Processor):
         unwrap_substitute(AC_ATTR("inline-comment-marker"), existing_tree)
 
         # Retrieve page properties (used for both previous content and storing new content)
-        properties_dict: dict[str, any] = {}
+        properties_dict: dict[str, Any] = {}
         try:
             properties = self.api.get_content_properties_for_page(page_id.page_id)
             properties_dict = {p.key: p for p in properties}

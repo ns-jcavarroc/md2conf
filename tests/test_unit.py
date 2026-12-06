@@ -19,7 +19,7 @@ from md2conf.converter import title_to_identifier
 from md2conf.formatting import display_width
 from md2conf.latex import LATEX_ENABLED, render_latex
 from md2conf.png import extract_png_dimensions, remove_png_chunks
-from md2conf.reflection import get_nested_types
+from md2conf.reflection import format_initializer, get_nested_types
 from md2conf.serializer import json_to_object, object_to_json_payload
 from tests.utility import TypedTestCase
 
@@ -59,6 +59,9 @@ class TestUnit(TypedTestCase):
 
     def test_reflection(self) -> None:
         self.assertCountEqual(get_nested_types([_C]), [_A, _B, _C, _X, _Y, bool, complex, datetime, int, str])
+
+    def test_format_initializer_literal_uses_double_quotes(self) -> None:
+        self.assertEqual(format_initializer(Literal["png", "svg"]), '"png" or "svg"')
 
     def test_datetime(self) -> None:
         self.assertEqual(object_to_json_payload(json_to_object(datetime, "2004-03-01T23:59:59Z")), b'"2004-03-01T23:59:59+00:00"')

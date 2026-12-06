@@ -144,6 +144,11 @@ class ConfluenceResultSet:
 
 
 @dataclass(frozen=True)
+class ConfluenceContentMetadata:
+    mediaType: str
+
+
+@dataclass(frozen=True)
 class ConfluenceContentVersion:
     number: int
     minorEdit: bool = False
@@ -342,6 +347,7 @@ class ConfluenceUpdateAttachmentRequest:
     type: ConfluenceLegacyType
     status: ConfluenceStatus
     title: str
+    metadata: ConfluenceContentMetadata
     version: ConfluenceContentVersion
 
 
@@ -363,7 +369,7 @@ class TruststoreAdapter(HTTPAdapter):
         ctx = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         ctx.check_hostname = True
         ctx.verify_mode = ssl.CERT_REQUIRED
-        super().init_poolmanager(connections, maxsize, block, ssl_context=ctx, **pool_kwargs)  # type: ignore[no-untyped-call]
+        super().init_poolmanager(connections, maxsize, block, ssl_context=ctx, **pool_kwargs)
 
 
 class ConfluenceAPI:
@@ -719,6 +725,8 @@ class ConfluenceSession:
 
         url = self._build_url(ConfluenceVersion.VERSION_1, path)
 
+        # Confluence Cloud rejects image/svg+xml on the attachment-data endpoint.
+        # The follow-up metadata update restores the actual content type.
         if attachment_path is not None:
             with open(attachment_path, "rb") as attachment_file:
                 file_to_upload: dict[str, tuple[str | None, Any, str, dict[str, str]]] = {
@@ -731,7 +739,7 @@ class ConfluenceSession:
                     "file": (
                         attachment_name,  # will truncate path component
                         attachment_file,
-                        content_type,
+                        "application/octet-stream",
                         {"Expires": "0"},
                     ),
                 }
@@ -760,7 +768,7 @@ class ConfluenceSession:
                 "file": (
                     attachment_name,  # will truncate path component
                     raw_file,
-                    content_type,
+                    "application/octet-stream",
                     {"Expires": "0"},
                 ),
             }
@@ -788,9 +796,9 @@ class ConfluenceSession:
         version = result["version"]["number"] + 1
 
         # ensure path component is retained in attachment name
-        self._update_attachment(page_id, attachment_id, version, attachment_name)
+        self._update_attachment(page_id, attachment_id, version, attachment_name, content_type)
 
-    def _update_attachment(self, page_id: str, attachment_id: str, version: int, attachment_title: str) -> None:
+    def _update_attachment(self, page_id: str, attachment_id: str, version: int, attachment_title: str, content_type: str) -> None:
         id = attachment_id.removeprefix("att")
         path = f"/content/{page_id}/child/attachment/{id}"
         request = ConfluenceUpdateAttachmentRequest(
@@ -798,6 +806,7 @@ class ConfluenceSession:
             type=ConfluenceLegacyType.ATTACHMENT,
             status=ConfluenceStatus.CURRENT,
             title=attachment_title,
+            metadata=ConfluenceContentMetadata(mediaType=content_type),
             version=ConfluenceContentVersion(number=version, minorEdit=True),
         )
 

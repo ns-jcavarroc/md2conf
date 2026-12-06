@@ -11,11 +11,7 @@ import unittest
 
 import lxml.etree as ET
 
-from md2conf.comments import (
-    CommentMarker,
-    extract_comment_markers,
-    restore_comment_markers,
-)
+from md2conf.comments import extract_comment_markers, restore_comment_markers
 from md2conf.csf import AC_ATTR, elements_from_string
 
 logging.basicConfig(
@@ -103,11 +99,7 @@ class TestCommentRestoration(unittest.TestCase):
         markers = extract_comment_markers(AC_ATTR("inline-comment-marker"), original_tree)
 
         # New document without comment (same text)
-        new_xml = (
-            '<root xmlns:ac="http://atlassian.com/content">'
-            "<p>This is some commented text in a paragraph.</p>"
-            "</root>"
-        )
+        new_xml = '<root xmlns:ac="http://atlassian.com/content"><p>This is some commented text in a paragraph.</p></root>'
         new_tree = elements_from_string(new_xml)
 
         restored, unrestored = restore_comment_markers(
@@ -138,11 +130,7 @@ class TestCommentRestoration(unittest.TestCase):
         original_tree = elements_from_string(original_xml)
         markers = extract_comment_markers(AC_ATTR("inline-comment-marker"), original_tree)
 
-        new_xml = (
-            '<root xmlns:ac="http://atlassian.com/content">'
-            "<p>First comment one and second comment two.</p>"
-            "</root>"
-        )
+        new_xml = '<root xmlns:ac="http://atlassian.com/content"><p>First comment one and second comment two.</p></root>'
         new_tree = elements_from_string(new_xml)
 
         restored, unrestored = restore_comment_markers(
@@ -167,11 +155,7 @@ class TestCommentRestoration(unittest.TestCase):
         markers = extract_comment_markers(AC_ATTR("inline-comment-marker"), original_tree)
 
         # New document with completely different text
-        new_xml = (
-            '<root xmlns:ac="http://atlassian.com/content">'
-            "<p>Completely new and different paragraph.</p>"
-            "</root>"
-        )
+        new_xml = '<root xmlns:ac="http://atlassian.com/content"><p>Completely new and different paragraph.</p></root>'
         new_tree = elements_from_string(new_xml)
 
         restored, unrestored = restore_comment_markers(
@@ -197,11 +181,7 @@ class TestCommentRestoration(unittest.TestCase):
         markers = extract_comment_markers(AC_ATTR("inline-comment-marker"), original_tree)
 
         # Text appears multiple times but context helps disambiguate
-        new_xml = (
-            '<root xmlns:ac="http://atlassian.com/content">'
-            "<p>A fox jumps here. The quick brown fox jumps over the lazy dog.</p>"
-            "</root>"
-        )
+        new_xml = '<root xmlns:ac="http://atlassian.com/content"><p>A fox jumps here. The quick brown fox jumps over the lazy dog.</p></root>'
         new_tree = elements_from_string(new_xml)
 
         restored, unrestored = restore_comment_markers(
@@ -226,11 +206,7 @@ class TestCommentRestoration(unittest.TestCase):
         markers = extract_comment_markers(AC_ATTR("inline-comment-marker"), original_tree)
 
         # Slightly edited text
-        new_xml = (
-            '<root xmlns:ac="http://atlassian.com/content">'
-            "<p>Some text with fast brown words.</p>"
-            "</root>"
-        )
+        new_xml = '<root xmlns:ac="http://atlassian.com/content"><p>Some text with fast brown words.</p></root>'
         new_tree = elements_from_string(new_xml)
 
         restored, unrestored = restore_comment_markers(
@@ -256,11 +232,7 @@ class TestCommentRestoration(unittest.TestCase):
         original_tree = elements_from_string(original_xml)
         markers = extract_comment_markers(AC_ATTR("inline-comment-marker"), original_tree)
 
-        new_xml = (
-            '<root xmlns:ac="http://atlassian.com/content">'
-            "<p>New intro text. Important content New outro text.</p>"
-            "</root>"
-        )
+        new_xml = '<root xmlns:ac="http://atlassian.com/content"><p>New intro text. Important content New outro text.</p></root>'
         new_tree = elements_from_string(new_xml)
 
         restored, unrestored = restore_comment_markers(
@@ -286,12 +258,7 @@ class TestCommentRestoration(unittest.TestCase):
         markers = extract_comment_markers(AC_ATTR("inline-comment-marker"), original_tree)
 
         # Paragraphs are reordered
-        new_xml = (
-            '<root xmlns:ac="http://atlassian.com/content">'
-            "<p>Second paragraph with commented text.</p>"
-            "<p>First paragraph.</p>"
-            "</root>"
-        )
+        new_xml = '<root xmlns:ac="http://atlassian.com/content"><p>Second paragraph with commented text.</p><p>First paragraph.</p></root>'
         new_tree = elements_from_string(new_xml)
 
         restored, unrestored = restore_comment_markers(
@@ -316,11 +283,7 @@ class TestCommentRestoration(unittest.TestCase):
         markers = extract_comment_markers(AC_ATTR("inline-comment-marker"), original_tree)
 
         # Text is modified: "quick brown" -> "fast brown fox"
-        new_xml = (
-            '<root xmlns:ac="http://atlassian.com/content">'
-            "<p>The fast brown jumping fox.</p>"
-            "</root>"
-        )
+        new_xml = '<root xmlns:ac="http://atlassian.com/content"><p>The fast brown jumping fox.</p></root>'
         new_tree = elements_from_string(new_xml)
 
         restored, unrestored = restore_comment_markers(
@@ -352,11 +315,7 @@ class TestCommentRestoration(unittest.TestCase):
         markers = extract_comment_markers(AC_ATTR("inline-comment-marker"), original_tree)
 
         # Text is modified
-        new_xml = (
-            '<root xmlns:ac="http://atlassian.com/content">'
-            "<p>The fast brown jumping fox.</p>"
-            "</root>"
-        )
+        new_xml = '<root xmlns:ac="http://atlassian.com/content"><p>The fast brown jumping fox.</p></root>'
         new_tree = elements_from_string(new_xml)
 
         restored, unrestored = restore_comment_markers(

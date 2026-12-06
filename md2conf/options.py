@@ -82,6 +82,7 @@ class ConverterOptions:
     :param render_plantuml: Whether to pre-render PlantUML diagrams into PNG/SVG images.
     :param render_latex: Whether to pre-render LaTeX formulas into PNG/SVG images.
     :param diagram_output_format: Target image format for diagrams.
+    :param mermaid_icon_packs: Iconify icon packs available to Mermaid architecture diagrams.
     :param webui_links: When true, convert relative URLs to Confluence Web UI links.
     :param use_panel: Whether to transform admonitions and alerts into a Confluence custom panel.
     :param layout: Layout options for content on a Confluence page.

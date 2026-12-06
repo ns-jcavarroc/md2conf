@@ -4,20 +4,23 @@ Unit tests for content merge functionality.
 Copyright 2022-2026, Levente Hunyadi
 """
 
+from typing import Any
+
 import lxml.etree as ET
+
 from md2conf.merge import merge_content
 
 ElementType = ET._Element  # pyright: ignore [reportPrivateUsage]
 
 
-def _make_element(tag: str, text: str = "", **attrs) -> ElementType:
+def _make_element(tag: str, text: str = "", **attrs: Any) -> ElementType:
     """Helper to create XML elements."""
     elem = ET.Element(tag, **attrs)
     elem.text = text
     return elem
 
 
-def test_merge_no_previous():
+def test_merge_no_previous() -> None:
     """When no previous content exists, should return new content."""
     current = _make_element("div")
     current.append(_make_element("p", "Current content"))
@@ -32,7 +35,7 @@ def test_merge_no_previous():
     assert result[0].text == "New content"
 
 
-def test_merge_no_manual_edits():
+def test_merge_no_manual_edits() -> None:
     """When current equals previous, should return new content."""
     previous = _make_element("div")
     previous.append(_make_element("p", "Generated content"))
@@ -49,7 +52,7 @@ def test_merge_no_manual_edits():
     assert result[0].text == "Updated content"
 
 
-def test_merge_manual_edit():
+def test_merge_manual_edit() -> None:
     """When content is manually edited, should preserve the edit."""
     previous = _make_element("div")
     previous.append(_make_element("p", "Generated content"))
@@ -65,14 +68,14 @@ def test_merge_manual_edit():
     # Debug output
     print(f"\n  DEBUG test_merge_manual_edit: result has {len(result)} children")
     for i, child in enumerate(result):
-        print(f"    [{i}] {child.tag}: '{child.text}'")
+        print(f"    [{i}] {child.tag!r}: '{child.text}'")
 
     # Should preserve manual edit
     assert len(result) == 1, f"Expected 1 child, got {len(result)}"
     assert result[0].text == "Manually edited content"
 
 
-def test_merge_manual_addition():
+def test_merge_manual_addition() -> None:
     """When content is manually added, should preserve it."""
     previous = _make_element("div")
     previous.append(_make_element("p", "Generated content"))
@@ -92,7 +95,7 @@ def test_merge_manual_addition():
     assert result[1].text == "Manually added"
 
 
-def test_merge_manual_deletion():
+def test_merge_manual_deletion() -> None:
     """When content is manually deleted, should respect the deletion."""
     previous = _make_element("div")
     previous.append(_make_element("p", "First paragraph"))
@@ -111,14 +114,14 @@ def test_merge_manual_deletion():
     # Debug output
     print(f"\n  DEBUG test_merge_manual_deletion: result has {len(result)} children")
     for i, child in enumerate(result):
-        print(f"    [{i}] {child.tag}: '{child.text}'")
+        print(f"    [{i}] {child.tag!r}: '{child.text}'")
 
     # Should only update first, respect deletion of second
     assert len(result) == 1, f"Expected 1 child, got {len(result)}"
     assert result[0].text == "Updated first"
 
 
-def test_merge_complex_scenario():
+def test_merge_complex_scenario() -> None:
     """Test a complex scenario with multiple changes."""
     previous = _make_element("div")
     previous.append(_make_element("h1", "Title"))
@@ -142,7 +145,7 @@ def test_merge_complex_scenario():
     # Debug output
     print(f"\n  DEBUG test_merge_complex_scenario: result has {len(result)} children")
     for i, child in enumerate(result):
-        print(f"    [{i}] {child.tag}: '{child.text}'")
+        print(f"    [{i}] {child.tag!r}: '{child.text}'")
 
     # Should have:
     # - Updated title (no manual edit)
@@ -180,6 +183,7 @@ if __name__ == "__main__":
     except AssertionError as e:
         print(f"FAIL: test_merge_manual_edit - {e}")
         import traceback
+
         traceback.print_exc()
 
     try:
@@ -194,6 +198,7 @@ if __name__ == "__main__":
     except AssertionError as e:
         print(f"FAIL: test_merge_manual_deletion - {e}")
         import traceback
+
         traceback.print_exc()
 
     try:
@@ -202,6 +207,7 @@ if __name__ == "__main__":
     except AssertionError as e:
         print(f"FAIL: test_merge_complex_scenario - {e}")
         import traceback
+
         traceback.print_exc()
 
     print("\nAll tests completed!")

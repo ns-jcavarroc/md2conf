@@ -36,15 +36,18 @@ def _get_element_path(elem: ElementType) -> list[str]:
     Example: ["root", "p[2]", "strong[0]"]
     """
     path: list[str] = []
-    current = elem
+    current: ElementType | None = elem
     while current is not None:
         parent = current.getparent()
+        raw_tag = current.tag
+        tag = raw_tag.decode() if isinstance(raw_tag, bytes) else str(raw_tag)
         if parent is not None:
             # Find the index of this element among siblings of the same tag
-            index = sum(1 for sibling in parent if sibling.tag == current.tag and sibling is not current and list(parent).index(sibling) < list(parent).index(current))
-            path.insert(0, f"{current.tag}[{index}]")
+            current_index = list(parent).index(current)
+            index = sum(1 for sibling in parent if sibling.tag == raw_tag and sibling is not current and list(parent).index(sibling) < current_index)
+            path.insert(0, f"{tag}[{index}]")
         else:
-            path.insert(0, str(current.tag))
+            path.insert(0, tag)
         current = parent
     return path
 
@@ -80,15 +83,25 @@ def _get_context_text(elem: ElementType, context_chars: int = 50) -> tuple[str, 
 
 @dataclass
 class CommentMarker:
-    """Represents an inline comment marker extracted from a Confluence page."""
+    """
+    Represents an inline comment marker extracted from a Confluence page.
 
-    ref: str  # The ac:ref attribute (comment ID)
-    text: str  # The commented text (normalized)
-    original_text: str  # The original commented text (not normalized)
-    context_before: str  # ~50 chars before the comment
-    context_after: str  # ~50 chars after the comment
-    element_path: list[str]  # Structural path: ["root", "p[2]", "strong[0]"]
-    original_element: ElementType  # The original marker element (for re-insertion)
+    :param ref: The ac:ref attribute (comment ID).
+    :param text: The commented text, normalized.
+    :param original_text: The original commented text, not normalized.
+    :param context_before: Approximately 50 characters before the comment.
+    :param context_after: Approximately 50 characters after the comment.
+    :param element_path: Structural path, for example ["root", "p[2]", "strong[0]"].
+    :param original_element: The original marker element, used for re-insertion.
+    """
+
+    ref: str
+    text: str
+    original_text: str
+    context_before: str
+    context_after: str
+    element_path: list[str]
+    original_element: ElementType
 
 
 def extract_comment_markers(name: str, root: ElementType) -> list[CommentMarker]:
@@ -295,14 +308,6 @@ def _try_context_match(root: ElementType, marker: CommentMarker) -> bool:
             normalized_elem = _normalize_whitespace(elem_text)
 
             if pattern in normalized_elem:
-                # Found context match, now locate the exact text position
-                pattern_idx = normalized_elem.find(pattern)
-                if marker.context_before:
-                    text_start = pattern_idx + len(marker.context_before)
-                else:
-                    text_start = pattern_idx
-                text_end = text_start + len(marker.text)
-
                 # Try to wrap at this position
                 result = _find_text_in_element(elem, marker.text)
                 if result is not None:
@@ -371,7 +376,7 @@ def _find_extended_text(original: str, candidate: str) -> str:
     min_j = len(candidate)
     max_j = 0
 
-    for tag, i1, i2, j1, j2 in opcodes:
+    for tag, _i1, _i2, j1, j2 in opcodes:
         if tag in ("equal", "replace", "insert"):
             min_j = min(min_j, j1)
             max_j = max(max_j, j2)
@@ -455,9 +460,7 @@ def _try_structural_match(
         # extend to cover the full replacement text
         if extend_on_edit and best_ratio < 1.0:
             # Extend to word boundaries to capture full replacement
-            extended_start, extended_end = _extend_to_word_boundaries(
-                normalized_elem, best_start, best_end
-            )
+            extended_start, extended_end = _extend_to_word_boundaries(normalized_elem, best_start, best_end)
             extended_text = normalized_elem[extended_start:extended_end]
 
             # Use extended text if it's reasonable (not too much longer)
@@ -557,9 +560,7 @@ def _try_global_similarity_match(
         # If extend_on_edit is enabled and this is a fuzzy match,
         # extend to cover the full replacement text
         if extend_on_edit and best_ratio < 1.0 and best_normalized:
-            extended_start, extended_end = _extend_to_word_boundaries(
-                best_normalized, best_start, best_start + len(best_text)
-            )
+            extended_start, extended_end = _extend_to_word_boundaries(best_normalized, best_start, best_start + len(best_text))
             extended_text = best_normalized[extended_start:extended_end]
 
             # Use extended text if it's reasonable
